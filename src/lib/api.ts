@@ -17,7 +17,13 @@ export async function apiFetch<T = unknown>(
 
   const res = await fetch(`${API_URL}${path}`, { ...options, headers })
 
-  if (res.status === 401) {
+  // El backend renueva la sesión cada día de uso (token de 90 días).
+  const nuevoToken = res.headers.get('X-Nuevo-Token')
+  if (nuevoToken && token) localStorage.setItem('floresta_token', nuevoToken)
+
+  // 401 con sesión iniciada = sesión expirada: limpiamos y volvemos al login.
+  // Sin token (p. ej. el propio login con clave errónea) mostramos el error.
+  if (res.status === 401 && token) {
     localStorage.removeItem('floresta_token')
     localStorage.removeItem('floresta_user')
     window.location.href = '/auth/login'

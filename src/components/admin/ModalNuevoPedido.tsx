@@ -95,9 +95,9 @@ export default function ModalNuevoPedido({ onClose, onCreado }: { onClose: () =>
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={onClose}>
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between px-6 py-4 border-b border-stone-100 shrink-0">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/50" onClick={onClose}>
+      <div className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl w-full max-w-2xl max-h-[94dvh] sm:max-h-[90vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-stone-100 shrink-0">
           <div>
             <h2 className="text-xl font-serif text-stone-800">Nuevo pedido</h2>
             <p className="text-xs text-stone-400 mt-0.5">Crear pedido en WooCommerce</p>
@@ -107,7 +107,7 @@ export default function ModalNuevoPedido({ onClose, onCreado }: { onClose: () =>
           </button>
         </div>
 
-        <div className="overflow-y-auto flex-1 px-6 py-5">
+        <div className="overflow-y-auto overscroll-contain flex-1 px-4 sm:px-6 py-5">
           {cargandoProd ? (
             <div className="flex items-center justify-center py-16 text-stone-400">
               <Loader2 className="w-6 h-6 animate-spin mr-2" /> Cargando productos…
@@ -243,7 +243,7 @@ export default function ModalNuevoPedido({ onClose, onCreado }: { onClose: () =>
           )}
         </div>
 
-        <div className="flex items-center gap-3 px-6 py-4 border-t border-stone-100 shrink-0">
+        <div className="flex items-center gap-3 px-4 sm:px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-stone-100 shrink-0">
           <button type="button" onClick={onClose} className="btn-outline">Cancelar</button>
           <button type="submit" form="form-nuevo-pedido" className="btn-primary flex-1 justify-center" disabled={enviando || cargandoProd}>
             {enviando && <Loader2 className="w-4 h-4 animate-spin" />}

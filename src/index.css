@@ -19,37 +19,57 @@
   body {
     background-color: #fafaf9;
     color: #1c1917;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* iOS hace zoom al enfocar campos con letra menor a 16px: en móvil los
+     subimos a 16px para que la pantalla no salte al escribir. */
+  @media (max-width: 767px) {
+    input:not([type='checkbox']):not([type='radio']), select, textarea {
+      font-size: 16px !important;
+    }
+  }
+
+  /* Dentro de la app iOS: sin rebote de la página completa y sin menú de
+     copiar/compartir al mantener presionados botones e imágenes. */
+  html.en-app, html.en-app body {
+    overscroll-behavior: none;
+  }
+  html.en-app button, html.en-app a, html.en-app img {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
   }
 }
 
 @layer components {
   .card {
-    @apply bg-white rounded-xl border border-stone-200 shadow-sm;
+    @apply bg-white rounded-2xl border border-stone-200/70 shadow-[0_1px_2px_rgba(28,25,23,0.04),0_1px_8px_rgba(28,25,23,0.03)];
   }
 
   .btn-primary {
-    @apply inline-flex items-center gap-2 px-4 py-2 rounded-lg
+    @apply inline-flex items-center gap-2 px-4 py-2 rounded-xl active:scale-[0.98]
            bg-black text-white font-medium text-sm
            hover:bg-stone-800 active:bg-stone-900
            transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .btn-accent {
-    @apply inline-flex items-center gap-2 px-4 py-2 rounded-lg
+    @apply inline-flex items-center gap-2 px-4 py-2 rounded-xl active:scale-[0.98]
            bg-rosa-300 text-stone-900 font-medium text-sm
            hover:bg-rosa-400 active:bg-rosa-500
            transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .btn-outline {
-    @apply inline-flex items-center gap-2 px-4 py-2 rounded-lg
+    @apply inline-flex items-center gap-2 px-4 py-2 rounded-xl active:scale-[0.98]
            border border-stone-300 text-stone-700 font-medium text-sm
            hover:bg-stone-50 active:bg-stone-100
            transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .input {
-    @apply w-full px-3 py-2 text-sm rounded-lg
+    @apply w-full px-3 py-2 text-sm rounded-xl
            border border-stone-300 bg-white
            focus:outline-none focus:ring-2 focus:ring-sage-300 focus:border-sage-300
            placeholder:text-stone-400
@@ -64,6 +84,9 @@
     @apply text-xs font-semibold uppercase tracking-wider text-stone-400 mb-3;
   }
 }
+
+@keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+@keyframes subir  { from { transform: translateY(100%) } to { transform: translateY(0) } }
 
 ::-webkit-scrollbar       { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: #f5f5f4; }

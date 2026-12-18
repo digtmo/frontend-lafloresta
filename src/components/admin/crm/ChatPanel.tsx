@@ -178,7 +178,7 @@ export default function ChatPanel({ conv, onClose, onEstadoCambiado }: {
 
   return (
     <div className="flex flex-col h-full bg-stone-950 border-l border-stone-800">
-      <div className="flex items-center gap-3 px-4 py-3.5 border-b border-stone-800 shrink-0">
+      <div className="flex items-center gap-3 px-4 pb-3.5 pt-[max(0.875rem,env(safe-area-inset-top))] md:pt-3.5 border-b border-stone-800 shrink-0">
         <div className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${demo ? 'bg-violet-900/60 text-violet-300' : 'bg-stone-800 text-stone-300'}`}>
           {demo ? <Bot className="w-5 h-5" /> : displayName.slice(0, 2).toUpperCase()}
         </div>
@@ -192,12 +192,12 @@ export default function ChatPanel({ conv, onClose, onEstadoCambiado }: {
             <p className="text-xs text-stone-600">{demo ? 'Asistente virtual · Rosa' : `+${conv.telefono}`}</p>
           </div>
         </div>
-        <button onClick={onClose} className="p-1.5 rounded-lg text-stone-600 hover:text-stone-300 hover:bg-stone-800 transition-colors"><X className="w-4 h-4" /></button>
+        <button onClick={onClose} className="p-2.5 -mr-1 md:p-1.5 md:mr-0 rounded-lg text-stone-400 md:text-stone-600 hover:text-stone-300 hover:bg-stone-800 transition-colors"><X className="w-5 h-5 md:w-4 md:h-4" /></button>
       </div>
 
-      <div className="px-4 py-2.5 border-b border-stone-800/60 flex flex-wrap gap-1.5 shrink-0">
+      <div className="px-4 py-2.5 border-b border-stone-800/60 flex gap-1.5 shrink-0 overflow-x-auto md:flex-wrap">
         {ESTADOS.map((e) => (
-          <button key={e} onClick={() => handleEstado(e)} className={`text-[11px] px-2.5 py-1 rounded-full border font-medium transition-all ${estado === e ? ESTADO_STYLES[e] : 'border-stone-800 text-stone-600 hover:text-stone-400 hover:border-stone-700'}`}>
+          <button key={e} onClick={() => handleEstado(e)} className={`shrink-0 text-xs md:text-[11px] px-3 py-1.5 md:px-2.5 md:py-1 rounded-full border font-medium transition-all ${estado === e ? ESTADO_STYLES[e] : 'border-stone-800 text-stone-600 hover:text-stone-400 hover:border-stone-700'}`}>
             {e}
           </button>
         ))}
@@ -233,7 +233,7 @@ export default function ChatPanel({ conv, onClose, onEstadoCambiado }: {
         <div ref={bottomRef} />
       </div>
 
-      <div className="px-4 py-3.5 border-t border-stone-800 space-y-3 shrink-0">
+      <div className="px-4 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t border-stone-800 space-y-3 shrink-0">
         {!demo && (
           <div className="flex items-center justify-between">
             <span className="text-xs text-stone-600">Modo operador manual</span>

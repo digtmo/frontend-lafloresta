@@ -206,13 +206,13 @@ export default function DashboardPage() {
             <Calendar className="w-3.5 h-3.5" />
             Personalizado
           </div>
-          <div className="flex flex-1 gap-2 items-center">
+          <div className="grid grid-cols-2 sm:flex flex-1 gap-2 items-center">
             <input type="date" className="input flex-1 text-sm" value={desde} max={hasta}
               onChange={(e) => setDesde(e.target.value)} />
-            <span className="text-stone-400 text-sm">→</span>
+            <span className="hidden sm:inline text-stone-400 text-sm">→</span>
             <input type="date" className="input flex-1 text-sm" value={hasta} min={desde} max={isoDia(new Date())}
               onChange={(e) => setHasta(e.target.value)} />
-            <button onClick={aplicarCustom} className="btn-primary text-sm py-1.5">Aplicar</button>
+            <button onClick={aplicarCustom} className="btn-primary text-sm py-2 sm:py-1.5 col-span-2 w-full sm:w-auto justify-center">Aplicar</button>
           </div>
         </div>
       </div>
@@ -292,11 +292,11 @@ function StatCard({ label, value, delta, icon, color }: {
   label: string; value: string; delta?: Delta; icon: React.ReactNode; color: string
 }) {
   return (
-    <div className="card p-4 flex items-start gap-3">
-      <div className={`w-10 h-10 rounded-lg ${color} flex items-center justify-center shrink-0`}>{icon}</div>
+    <div className="card p-3 sm:p-4 flex items-start gap-2.5 sm:gap-3">
+      <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg ${color} flex items-center justify-center shrink-0`}>{icon}</div>
       <div className="min-w-0 flex-1">
         <p className="text-xs text-stone-400 leading-tight">{label}</p>
-        <p className="text-lg font-semibold text-stone-800 mt-0.5 truncate">{value}</p>
+        <p className="text-base sm:text-lg font-semibold text-stone-800 mt-0.5 truncate tabular-nums">{value}</p>
         {delta && (
           <div className={`flex items-center gap-0.5 mt-1 text-[11px] font-medium ${
             delta.flat ? 'text-stone-400' : delta.positive ? 'text-green-600' : 'text-red-500'

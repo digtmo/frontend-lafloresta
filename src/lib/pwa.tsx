@@ -2,6 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { apiFetch } from '@/lib/api'
+import {
+  activarPushApp, enApp, estadoPushApp, marcarPushApagado, pushApagado, recordarToken, tokenRegistrado,
+} from '@/lib/appNativa'
 
 // El evento no está tipado en el DOM estándar.
 interface BeforeInstallPromptEvent extends Event {
@@ -70,7 +73,8 @@ export function usePWAInstall() {
     }
   }, [ios])
 
-  return { canInstall: canPrompt || ios, promptInstall: install }
+  // Dentro de la app iOS ya está instalada: no ofrecemos instalar.
+  return { canInstall: !enApp() && (canPrompt || ios), promptInstall: install }
 }
 
 function urlBase64ToUint8Array(base64: string): Uint8Array {
@@ -84,34 +88,67 @@ function urlBase64ToUint8Array(base64: string): Uint8Array {
 
 /**
  * Maneja las notificaciones push: pedir permiso, suscribirse (guardando la
- * suscripción en el backend) y desactivarlas. Solo funciona sobre el build de
- * producción (con service worker activo) y, en iOS, con la PWA ya instalada.
+ * suscripción en el backend) y desactivarlas.
+ * - En la app iOS usa notificaciones nativas (token de Expo vía la app).
+ * - En el navegador usa Web Push: solo con el build de producción (service
+ *   worker activo) y, en iOS, con la PWA ya instalada.
  */
 export function usePushNotifications() {
+  const [nativa] = useState(enApp)
   const supported =
-    typeof window !== 'undefined' &&
-    'Notification' in window &&
-    'serviceWorker' in navigator &&
-    'PushManager' in window
+    nativa ||
+    (typeof window !== 'undefined' &&
+      'Notification' in window &&
+      'serviceWorker' in navigator &&
+      'PushManager' in window)
 
   const [permission, setPermission] = useState<NotificationPermission>(
-    supported ? Notification.permission : 'denied',
+    nativa ? 'default' : supported ? Notification.permission : 'denied',
   )
   const [subscribed, setSubscribed] = useState(false)
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
     if (!supported) return
+    if (nativa) {
+      // Si ya dio permiso, re-registramos el token en cada apertura: puede
+      // cambiar y así queda asociado al usuario con sesión iniciada.
+      if (pushApagado()) return
+      estadoPushApp()
+        .then(async (e) => {
+          setPermission(e.permiso === 'granted' ? 'granted' : e.permiso === 'denied' ? 'denied' : 'default')
+          if (e.permiso !== 'granted') return
+          await apiFetch('/api/push/app/subscribe', { method: 'POST', body: JSON.stringify({ token: e.token }) })
+          recordarToken(e.token)
+          setSubscribed(true)
+        })
+        .catch((err) => console.warn('[push] estado app', err))
+      return
+    }
     navigator.serviceWorker.ready
       .then((reg) => reg.pushManager.getSubscription())
       .then((sub) => setSubscribed(!!sub))
       .catch(() => { /* SW aún no activo (dev) */ })
-  }, [supported])
+  }, [supported, nativa])
 
   const activar = useCallback(async () => {
     if (!supported || busy) return
     setBusy(true)
     try {
+      if (nativa) {
+        const e = await activarPushApp()
+        setPermission(e.permiso === 'granted' ? 'granted' : e.permiso === 'denied' ? 'denied' : 'default')
+        if (e.permiso !== 'granted') {
+          toast.error('Activa las notificaciones de La Floresta en Ajustes del iPhone', { duration: 6000 })
+          return
+        }
+        await apiFetch('/api/push/app/subscribe', { method: 'POST', body: JSON.stringify({ token: e.token }) })
+        recordarToken(e.token)
+        marcarPushApagado(false)
+        setSubscribed(true)
+        toast.success('Notificaciones activadas')
+        return
+      }
       const perm = await Notification.requestPermission()
       setPermission(perm)
       if (perm !== 'granted') {
@@ -136,12 +173,26 @@ export function usePushNotifications() {
     } finally {
       setBusy(false)
     }
-  }, [supported, busy])
+  }, [supported, busy, nativa])
 
   const desactivar = useCallback(async () => {
     if (!supported || busy) return
     setBusy(true)
     try {
+      if (nativa) {
+        // El permiso de iOS no se puede quitar desde la app: damos de baja el
+        // token en el backend y recordamos no volver a registrarlo solo.
+        const token = tokenRegistrado()
+        if (token) {
+          await apiFetch('/api/push/app/unsubscribe', { method: 'POST', body: JSON.stringify({ token }) })
+            .catch(() => { /* seguimos aunque falle el backend */ })
+        }
+        recordarToken(null)
+        marcarPushApagado(true)
+        setSubscribed(false)
+        toast.success('Notificaciones desactivadas')
+        return
+      }
       const reg = await navigator.serviceWorker.ready
       const sub = await reg.pushManager.getSubscription()
       if (sub) {
@@ -158,10 +209,12 @@ export function usePushNotifications() {
     } finally {
       setBusy(false)
     }
-  }, [supported, busy])
+  }, [supported, busy, nativa])
 
   return { supported, permission, subscribed, busy, activar, desactivar }
 }
+
+export type EstadoPush = ReturnType<typeof usePushNotifications>
 
 /**
  * Registra el service worker y muestra un toast persistente cuando hay una

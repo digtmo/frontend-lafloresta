@@ -9,7 +9,7 @@ export default function EntregaCard({ pedido }: { pedido: Pedido }) {
   const direccion = `${pedido.shipping.address_1} ${pedido.shipping.address_2 ?? ''}`.trim()
 
   return (
-    <Link to={`/repartidor/entrega/${pedido.id}`} className="card flex items-start gap-4 p-4 hover:shadow-md transition-shadow group">
+    <Link to={`/repartidor/entrega/${pedido.id}`} className="card flex items-start gap-4 p-4 hover:shadow-md active:bg-stone-50 transition-shadow group">
       <div className="flex-1 space-y-2 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-xs font-mono font-bold text-salvia-600">#{pedido.number}</span>

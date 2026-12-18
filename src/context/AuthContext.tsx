@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { AppUser } from '@/types'
 import { apiFetch } from '@/lib/api'
+import { recordarToken, tokenRegistrado } from '@/lib/appNativa'
 
 interface AuthCtx {
   user:    AppUser | null
@@ -37,6 +38,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const logout = useCallback(() => {
+    // En la app, el teléfono deja de recibir avisos de este usuario. apiFetch
+    // lee el token de sesión al llamarse, antes de que lo borremos abajo.
+    const tokenPush = tokenRegistrado()
+    if (tokenPush) {
+      apiFetch('/api/push/app/unsubscribe', { method: 'POST', body: JSON.stringify({ token: tokenPush }) })
+        .catch(() => { /* sin conexión: se limpia cuando Expo lo marque inválido */ })
+      recordarToken(null)
+    }
     localStorage.removeItem('floresta_token')
     localStorage.removeItem('floresta_user')
     setUser(null)

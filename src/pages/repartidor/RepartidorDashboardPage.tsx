@@ -38,8 +38,8 @@ export default function RepartidorDashboardPage() {
             {pedidos.length} entrega{pedidos.length !== 1 ? 's' : ''} asignada{pedidos.length !== 1 ? 's' : ''}
           </p>
         </div>
-        <button onClick={cargar} className="btn-outline">
-          <RefreshCw className="w-4 h-4" />
+        <button onClick={cargar} className="btn-outline p-3 sm:px-4 sm:py-2" title="Actualizar">
+          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
         </button>
       </div>
 

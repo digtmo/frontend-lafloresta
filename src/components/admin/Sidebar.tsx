@@ -2,14 +2,16 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { LayoutDashboard, ShoppingBag, Truck, LogOut, Link2, MessageSquare, X, PanelLeftClose, Download, Bell, BellOff } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useAuth } from '@/context/AuthContext'
-import { usePWAInstall, usePushNotifications } from '@/lib/pwa'
+import { usePWAInstall, type EstadoPush } from '@/lib/pwa'
 
 interface Props {
   onClose?:    () => void
   onCollapse?: () => void
+  /** Estado de notificaciones, compartido con el menú "Más" del móvil. */
+  push:        EstadoPush
 }
 
-const NAV = [
+export const NAV = [
   { href: '/admin/dashboard',    label: 'Dashboard',      icon: LayoutDashboard },
   { href: '/admin/pedidos',      label: 'Pedidos',         icon: ShoppingBag    },
   { href: '/admin/repartidores', label: 'Repartidores',    icon: Truck          },
@@ -17,12 +19,11 @@ const NAV = [
   { href: '/admin/crm',          label: 'CRM WhatsApp',    icon: MessageSquare  },
 ]
 
-export default function Sidebar({ onClose, onCollapse }: Props) {
+export default function Sidebar({ onClose, onCollapse, push }: Props) {
   const location = useLocation()
   const navigate = useNavigate()
   const { logout } = useAuth()
   const { canInstall, promptInstall } = usePWAInstall()
-  const push = usePushNotifications()
 
   function handleLogout() {
     logout()
@@ -31,7 +32,7 @@ export default function Sidebar({ onClose, onCollapse }: Props) {
   }
 
   return (
-    <aside className="w-64 h-screen flex flex-col bg-stone-950 text-stone-100 overflow-hidden">
+    <aside className="w-64 h-dvh flex flex-col bg-stone-950 text-stone-100 overflow-hidden">
       <div className="relative flex items-center justify-center px-5 py-5 border-b border-stone-800 shrink-0">
         <img
           src="https://laflorestafloreria.cl/wp-content/uploads/2025/01/cropped-cropped-logo-floresta-1.png"

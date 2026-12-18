@@ -7,8 +7,16 @@ import { apiFetch } from '@/lib/api'
 import EstadoBadge from '@/components/admin/EstadoBadge'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import {
-  ArrowLeft, MapPin, Phone, Clock, MessageSquare, CheckCircle, Package, User, Mail,
+  ArrowLeft, MapPin, Phone, Clock, MessageSquare, CheckCircle, Package, User, Mail, Navigation,
 } from 'lucide-react'
+
+// En iPhone abre Apple Maps; en otros teléfonos, Google Maps.
+function urlMapa(direccion: string, comuna: string): string {
+  const q = encodeURIComponent(`${direccion}, ${comuna || 'Los Ángeles'}, Chile`)
+  return /iphone|ipad|ipod/i.test(navigator.userAgent)
+    ? `https://maps.apple.com/?q=${q}`
+    : `https://www.google.com/maps/search/?api=1&query=${q}`
+}
 
 export default function EntregaDetailPage() {
   const { id }   = useParams<{ id: string }>()
@@ -96,17 +104,7 @@ export default function EntregaDetailPage() {
       <div className="card p-4 space-y-3">
         <p className="section-title">Quien envía</p>
         <Row icon={<User className="w-4 h-4" />} label="Nombre" value={remitente || '—'} />
-        {pedido.billing.phone && (
-          <div className="flex items-start gap-2">
-            <Phone className="w-4 h-4 text-stone-300 shrink-0 mt-0.5" />
-            <div>
-              <p className="text-xs text-stone-400">Teléfono</p>
-              <a href={`tel:${pedido.billing.phone}`} className="text-sm font-medium text-salvia-600 hover:underline">
-                {pedido.billing.phone}
-              </a>
-            </div>
-          </div>
-        )}
+        {pedido.billing.phone && <BotonLlamar telefono={pedido.billing.phone} />}
         {pedido.billing.email && (
           <Row icon={<Mail className="w-4 h-4" />} label="Email" value={pedido.billing.email} />
         )}
@@ -116,15 +114,21 @@ export default function EntregaDetailPage() {
         <p className="section-title">Quien recibe</p>
         <Row icon={<Package className="w-4 h-4" />} label="Nombre" value={receptor || '—'} />
         {direccion && <Row icon={<MapPin className="w-4 h-4" />} label="Dirección" value={direccion} />}
-        {telefonoDestinatario && (
-          <div className="flex items-start gap-2">
-            <Phone className="w-4 h-4 text-stone-300 shrink-0 mt-0.5" />
-            <div>
-              <p className="text-xs text-stone-400">Teléfono</p>
-              <a href={`tel:${telefonoDestinatario}`} className="text-sm font-medium text-salvia-600 hover:underline">
-                {telefonoDestinatario}
+        {(direccion || telefonoDestinatario) && (
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            {direccion && (
+              <a
+                href={urlMapa(direccion, pedido.shipping.city)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold bg-stone-900 text-white active:bg-stone-700 ${telefonoDestinatario ? '' : 'col-span-2'}`}
+              >
+                <Navigation className="w-4 h-4" /> Cómo llegar
               </a>
-            </div>
+            )}
+            {telefonoDestinatario && (
+              <BotonLlamar telefono={telefonoDestinatario} className={direccion ? '' : 'col-span-2'} conNumero={!direccion} />
+            )}
           </div>
         )}
         {pedido.meta.horario && (
@@ -187,10 +191,12 @@ export default function EntregaDetailPage() {
             className="hidden"
             onChange={handleFotoEntrega}
           />
+          {/* Fijo abajo: es la acción principal de la pantalla y queda a mano del pulgar. */}
+          <div className="sticky bottom-0 -mx-4 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-stone-50/95 backdrop-blur border-t border-stone-200">
           <button
             onClick={() => fileInputRef.current?.click()}
             disabled={enviandoWa}
-            className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-base font-semibold text-white bg-[#25D366] hover:bg-[#1ebe5d] disabled:opacity-60 transition-colors"
+            className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl text-base font-semibold text-white bg-[#25D366] hover:bg-[#1ebe5d] active:bg-[#1aa752] disabled:opacity-60 transition-colors"
           >
             {enviandoWa ? (
               <>
@@ -204,9 +210,21 @@ export default function EntregaDetailPage() {
               </>
             )}
           </button>
+          </div>
         </>
       )}
     </div>
+  )
+}
+
+function BotonLlamar({ telefono, className = '', conNumero = true }: { telefono: string; className?: string; conNumero?: boolean }) {
+  return (
+    <a
+      href={`tel:${telefono}`}
+      className={`flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold border border-salvia-300 text-salvia-700 bg-salvia-50 active:bg-salvia-100 ${className}`}
+    >
+      <Phone className="w-4 h-4" /> Llamar{conNumero && ` · ${telefono}`}
+    </a>
   )
 }
 

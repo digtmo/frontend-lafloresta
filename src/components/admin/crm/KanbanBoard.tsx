@@ -5,6 +5,8 @@ import ConversacionCard, { type Conversacion } from './ConversacionCard'
 import ChatPanel from './ChatPanel'
 import { CrmEventsProvider, useCrmEvents, samePhone } from './CrmEventsContext'
 import { apiFetch } from '@/lib/api'
+import { estiloBarraEstado } from '@/lib/appNativa'
+import { useEsMovil } from '@/lib/useEsMovil'
 import { Bot, RefreshCw, MessageSquarePlus, Power, Wifi, WifiOff } from 'lucide-react'
 
 const COLUMNAS: ColDef[] = [
@@ -44,6 +46,13 @@ function KanbanBoardInner() {
     } catch {}
     setToggling(false)
   }, [botActivo])
+
+  const esMovil = useEsMovil()
+  useEffect(() => {
+    if (!selected || !esMovil) return
+    estiloBarraEstado('light')
+    return () => estiloBarraEstado('dark')
+  }, [selected, esMovil])
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }))
 
@@ -148,15 +157,15 @@ function KanbanBoardInner() {
   return (
     <div className="flex h-full bg-stone-950">
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <div className="flex items-center gap-4 px-6 py-4 border-b border-stone-800 shrink-0">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 md:px-6 py-3 md:py-4 border-b border-stone-800 shrink-0">
           <div>
             <h1 className="text-base font-semibold text-stone-100 flex items-center gap-2">
               CRM WhatsApp
-              {!cargando && <span className="text-xs font-normal px-2 py-0.5 rounded-full bg-stone-800 text-stone-500 border border-stone-700">{totalConvs} conversación{totalConvs !== 1 ? 'es' : ''}</span>}
+              {!cargando && <span className="text-xs font-normal px-2 py-0.5 rounded-full bg-stone-800 text-stone-500 border border-stone-700">{totalConvs} {totalConvs !== 1 ? 'conversaciones' : 'conversación'}</span>}
             </h1>
             <p className="text-xs text-stone-600 mt-0.5 flex items-center gap-1.5">
               {sseOk ? <Wifi className="w-3 h-3 text-emerald-500" /> : <WifiOff className="w-3 h-3 text-red-500" />}
-              <span>{sseOk ? 'Tiempo real' : 'Modo respaldo (polling)'} · Arrastra para cambiar estado</span>
+              <span>{sseOk ? 'Tiempo real' : 'Modo respaldo (polling)'}<span className="hidden md:inline"> · Arrastra para cambiar estado</span></span>
             </p>
           </div>
           <div className="ml-auto flex items-center gap-2">
@@ -166,17 +175,17 @@ function KanbanBoardInner() {
             <button onClick={handleToggleBot} disabled={toggling} title={botActivo ? 'Bot activo — click para desactivar' : 'Bot inactivo — click para activar'}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-lg border text-sm font-medium transition-colors disabled:opacity-50 ${botActivo ? 'bg-emerald-900/40 border-emerald-700/50 text-emerald-300 hover:bg-emerald-900/70' : 'bg-stone-800/60 border-stone-700 text-stone-500 hover:text-stone-300 hover:bg-stone-800'}`}>
               <Power className={`w-4 h-4 ${toggling ? 'animate-pulse' : ''}`} />
-              Bot {botActivo ? 'ON' : 'OFF'}
+              <span className="hidden sm:inline">Bot</span> {botActivo ? 'ON' : 'OFF'}
             </button>
             <button onClick={handleNuevaDemo} disabled={iniciandoDemo} className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-violet-900/50 hover:bg-violet-900/80 text-violet-300 border border-violet-800/50 text-sm font-medium transition-colors disabled:opacity-50">
               {iniciandoDemo ? <Bot className="w-4 h-4 animate-pulse" /> : <MessageSquarePlus className="w-4 h-4" />}
-              Chat de prueba
+              <span className="hidden sm:inline">Chat de prueba</span>
             </button>
           </div>
         </div>
 
-        <div className="flex-1 overflow-x-auto overflow-y-hidden">
-          <div className="flex gap-4 h-full px-6 py-4 min-w-max">
+        <div className="flex-1 overflow-x-auto overflow-y-hidden snap-x snap-mandatory md:snap-none scroll-px-4">
+          <div className="flex gap-3 md:gap-4 h-full px-4 md:px-6 py-4 min-w-max">
             {cargando ? (
               <div className="flex items-center justify-center w-full">
                 <div className="w-8 h-8 border-2 border-stone-700 border-t-stone-400 rounded-full animate-spin" />
@@ -200,7 +209,8 @@ function KanbanBoardInner() {
       </div>
 
       {selected && (
-        <div className="w-[380px] shrink-0 h-full border-l border-stone-800">
+        // En móvil el chat ocupa toda la pantalla (sobre la barra inferior).
+        <div className="fixed inset-0 z-50 md:static md:z-auto md:w-[380px] shrink-0 h-dvh md:h-full border-l border-stone-800">
           <ChatPanel key={selected.telefono} conv={selected} onClose={() => setSelected(null)} onEstadoCambiado={handleEstadoCambiado} />
         </div>
       )}

@@ -63,7 +63,7 @@ export default function TokensPage() {
   }
 
   return (
-    <div className="p-6 max-w-2xl mx-auto">
+    <div className="p-4 sm:p-6 max-w-2xl mx-auto">
       <div className="mb-6">
         <h1 className="text-2xl font-serif text-stone-800">Links de pedido</h1>
         <p className="text-sm text-stone-500 mt-1">Genera un link único con tiempo limitado (30 min) para que un cliente llene su pedido directamente.</p>

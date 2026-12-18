@@ -109,7 +109,7 @@ export default function RepartidoresPage() {
   }
 
   return (
-    <div className="p-6 max-w-3xl mx-auto">
+    <div className="p-4 sm:p-6 max-w-3xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-serif text-stone-800">Repartidores</h1>
@@ -122,7 +122,7 @@ export default function RepartidoresPage() {
       </div>
 
       {showForm && (
-        <form onSubmit={handleAgregar} className="card p-5 mb-5">
+        <form onSubmit={handleAgregar} className="card p-4 sm:p-5 mb-5">
           <p className="section-title">Nuevo repartidor</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
             <div>
@@ -163,7 +163,7 @@ export default function RepartidoresPage() {
           {repartidores.map((r) => {
             const editando = editEmail === r.email
             return (
-              <div key={r.email} className={`px-5 py-4 ${!r.activo ? 'opacity-60' : ''}`}>
+              <div key={r.email} className={`px-4 sm:px-5 py-4 ${!r.activo ? 'opacity-60' : ''}`}>
                 {editando ? (
                   <div className="space-y-3">
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -192,8 +192,8 @@ export default function RepartidoresPage() {
                     </div>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 rounded-full bg-salvia-100 flex items-center justify-center shrink-0">
+                  <div className="flex items-center gap-3 sm:gap-4">
+                    <div className="hidden min-[400px]:flex w-10 h-10 rounded-full bg-salvia-100 items-center justify-center shrink-0">
                       <User className="w-5 h-5 text-salvia-600" />
                     </div>
                     <div className="flex-1 min-w-0">

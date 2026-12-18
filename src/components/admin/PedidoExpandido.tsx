@@ -238,14 +238,14 @@ export default function PedidoExpandido({ pedido, repartidores, onActualizar, co
           <div className="p-4 min-w-0">
             <p className="section-title">Asignación</p>
             <div className="space-y-2">
-              <select className="input text-xs py-1.5 w-full" value={repEmail} onChange={(e) => setRepEmail(e.target.value)}>
+              <select className="input text-xs py-2.5 sm:py-1.5 w-full" value={repEmail} onChange={(e) => setRepEmail(e.target.value)}>
                 <option value="">— Sin asignar —</option>
                 {repartidores.map((r) => <option key={r.email} value={r.email}>{r.nombre}</option>)}
               </select>
               <button
                 onClick={handleAsignar}
                 disabled={guardando || !cambiosPendientes}
-                className={`w-full justify-center text-xs py-2 rounded-lg font-medium transition-colors flex items-center gap-1.5 ${cambiosPendientes ? 'bg-black text-white hover:bg-stone-800' : 'bg-stone-100 text-stone-400 cursor-not-allowed'}`}
+                className={`w-full justify-center text-sm sm:text-xs py-2.5 sm:py-2 rounded-lg font-medium transition-colors flex items-center gap-1.5 ${cambiosPendientes ? 'bg-black text-white hover:bg-stone-800' : 'bg-stone-100 text-stone-400 cursor-not-allowed'}`}
               >
                 {guardando ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Truck className="w-3.5 h-3.5" />}
                 {guardando ? 'Guardando…' : 'Asignar'}
@@ -258,14 +258,14 @@ export default function PedidoExpandido({ pedido, repartidores, onActualizar, co
                       <button
                         onClick={() => fileInputRef.current?.click()}
                         disabled={enviandoWa}
-                        className="flex-1 min-w-[6.5rem] whitespace-nowrap justify-center text-xs py-2 rounded-lg font-medium flex items-center gap-1.5 bg-[#25D366] text-white hover:bg-[#1ebe5d] disabled:opacity-60"
+                        className="flex-1 min-w-[6.5rem] whitespace-nowrap justify-center text-sm sm:text-xs py-2.5 sm:py-2 rounded-lg font-medium flex items-center gap-1.5 bg-[#25D366] text-white hover:bg-[#1ebe5d] disabled:opacity-60"
                       >
                         {enviandoWa ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="" className="w-3.5 h-3.5" />}
                         {enviandoWa ? 'Enviando…' : 'WhatsApp'}
                       </button>
                     </>
                   )}
-                  <button onClick={handleCompletar} disabled={completando} className="flex-1 min-w-[6.5rem] whitespace-nowrap justify-center text-xs py-2 rounded-lg font-medium flex items-center gap-1.5 bg-green-600 text-white hover:bg-green-700 disabled:opacity-60">
+                  <button onClick={handleCompletar} disabled={completando} className="flex-1 min-w-[6.5rem] whitespace-nowrap justify-center text-sm sm:text-xs py-2.5 sm:py-2 rounded-lg font-medium flex items-center gap-1.5 bg-green-600 text-white hover:bg-green-700 disabled:opacity-60">
                     {completando ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
                     {completando ? '…' : 'Completado'}
                   </button>
@@ -327,7 +327,7 @@ function FilaHora({ icon, label, hora }: { icon: React.ReactNode; label: string;
 function InfoFila({ icon, valor, href, className = '', truncate = false }: {
   icon: React.ReactNode; valor: string; href?: string; className?: string; truncate?: boolean
 }) {
-  const textClass = `text-xs text-stone-600 ${truncate ? 'truncate' : 'break-words'} ${className}`
+  const textClass = `text-sm sm:text-xs text-stone-600 ${truncate ? 'truncate' : 'break-words'} ${className}`
   return (
     <div className="flex items-start gap-1.5">
       <span className="text-stone-300 mt-0.5 shrink-0">{icon}</span>

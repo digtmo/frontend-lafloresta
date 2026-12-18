@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEsMovil } from '@/lib/useEsMovil'
 import toast from 'react-hot-toast'
 import type { Pedido } from '@/types'
 import PedidoExpandido from '@/components/admin/PedidoExpandido'
@@ -82,15 +83,7 @@ export default function CalendarioPedidos({ repartidores }: Props) {
 
   // En mobile, dentro del modal mostramos solo el resumen del pedido y el
   // detalle se expande al tocarlo; en desktop se muestra completo.
-  const [esMobile, setEsMobile] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches,
-  )
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 640px)')
-    const on = () => setEsMobile(mq.matches)
-    mq.addEventListener('change', on)
-    return () => mq.removeEventListener('change', on)
-  }, [])
+  const esMobile = useEsMovil()
 
   // Carga todos los pedidos cuya fecha de entrega cae en el mes visible.
   const cargar = useCallback(async (silent = false) => {
@@ -299,11 +292,11 @@ export default function CalendarioPedidos({ repartidores }: Props) {
       {/* Modal con los pedidos del día seleccionado */}
       {diaSel && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/50"
           onClick={() => setDiaSel(null)}
         >
           <div
-            className="bg-white rounded-2xl shadow-2xl w-full max-w-7xl max-h-[92vh] flex flex-col"
+            className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl w-full max-w-7xl max-h-[94dvh] sm:max-h-[92vh] flex flex-col pb-[env(safe-area-inset-bottom)]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-6 py-4 border-b border-stone-100 shrink-0">

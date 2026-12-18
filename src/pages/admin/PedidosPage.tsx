@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback, useMemo, useRef } from 'react'
 import toast from 'react-hot-toast'
+import { useSearchParams } from 'react-router-dom'
 import type { Pedido } from '@/types'
 import PedidoExpandido from '@/components/admin/PedidoExpandido'
 import ModalNuevoPedido from '@/components/admin/ModalNuevoPedido'
@@ -8,6 +9,7 @@ import EmptyState from '@/components/ui/EmptyState'
 import CalendarioPedidos from '@/components/admin/CalendarioPedidos'
 import { apiFetch } from '@/lib/api'
 import { exportarPedidosExcel } from '@/lib/exportarPedidos'
+import { useEsMovil } from '@/lib/useEsMovil'
 import { Plus, Search, RefreshCw, ChevronDown, ChevronRight, CalendarDays, X, Calendar, List, Download } from 'lucide-react'
 
 function hoyLocal(): string {
@@ -101,8 +103,14 @@ export default function PedidosPage() {
   const [repartidores, setRepartidores] = useState<{ email: string; nombre: string }[]>([])
   const [loading,      setLoading]      = useState(true)
   const [estado,       setEstado]       = useState('todos')
-  const [busqueda,     setBusqueda]     = useState('')
-  const [busquedaDeb,  setBusquedaDeb]  = useState('')
+  // ?buscar=1234 abre la lista filtrada (lo usan las notificaciones de pedido nuevo).
+  const esMovil = useEsMovil()
+  // En móvil el rango personalizado va plegado para que los pedidos se vean primero.
+  const [rangoAbierto, setRangoAbierto] = useState(false)
+  const [searchParams] = useSearchParams()
+  const buscarInicial = searchParams.get('buscar')?.trim() ?? ''
+  const [busqueda,     setBusqueda]     = useState(buscarInicial)
+  const [busquedaDeb,  setBusquedaDeb]  = useState(buscarInicial)
   const [colapsadas,   setColapsadas]   = useState<Set<string>>(new Set())
   const [modalAbierto, setModalAbierto] = useState(false)
   const [vista,        setVista]        = useState<'lista' | 'calendario'>('lista')
@@ -272,8 +280,8 @@ export default function PedidosPage() {
 
   return (
     <div className="p-4 sm:p-6">
-      <div className="flex items-center justify-between mb-5">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div className="min-w-0">
           <h1 className="text-2xl font-serif text-stone-800">Pedidos</h1>
           <p className="text-sm text-stone-500 mt-0.5">
             {vista === 'calendario'
@@ -349,12 +357,12 @@ export default function PedidosPage() {
               </button>
             )}
           </div>
-          <div className="flex gap-1.5 shrink-0">
+          <div className="flex gap-1.5 shrink-0 overflow-x-auto -mx-1 px-1 sm:mx-0 sm:px-0">
             {ESTADOS.map((e) => (
               <button
                 key={e.value}
                 onClick={() => setEstado(e.value)}
-                className={`flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                className={`flex-1 sm:flex-none shrink-0 whitespace-nowrap px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium transition-colors ${
                   estado === e.value ? 'bg-black text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
                 }`}
               >
@@ -366,12 +374,12 @@ export default function PedidosPage() {
 
         {!buscando && (
           <div className="pt-3 border-t border-stone-100 space-y-2">
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex gap-1.5 overflow-x-auto -mx-1 px-1 sm:mx-0 sm:px-0 sm:flex-wrap">
               {PRESETS.map((p) => (
                 <button
                   key={p.key}
                   onClick={() => aplicarPreset(p.key)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                  className={`shrink-0 whitespace-nowrap px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium transition-colors ${
                     preset === p.key ? 'bg-black text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
                   }`}
                 >
@@ -380,21 +388,26 @@ export default function PedidosPage() {
               ))}
             </div>
             <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-              <div className="flex items-center gap-1.5 text-xs text-stone-500 shrink-0">
+              <button
+                type="button"
+                onClick={() => setRangoAbierto((v) => !v)}
+                className="flex items-center gap-1.5 text-xs text-stone-500 shrink-0 sm:pointer-events-none"
+              >
                 <Calendar className="w-3.5 h-3.5" />
                 Rango personalizado
-              </div>
-              <div className="flex flex-1 gap-2 items-center">
+                <ChevronDown className={`w-3.5 h-3.5 sm:hidden transition-transform ${rangoAbierto ? 'rotate-180' : ''}`} />
+              </button>
+              <div className={`${rangoAbierto ? 'grid' : 'hidden'} grid-cols-2 sm:flex flex-1 gap-2 items-center`}>
                 <input
                   type="date" className="input flex-1 text-sm" value={desde} max={hasta}
                   onChange={(e) => { setDesde(e.target.value); setPreset('custom') }}
                 />
-                <span className="text-stone-400 text-sm">→</span>
+                <span className="hidden sm:inline text-stone-400 text-sm">→</span>
                 <input
                   type="date" className="input flex-1 text-sm" value={hasta} min={desde}
                   onChange={(e) => { setHasta(e.target.value); setPreset('custom') }}
                 />
-                <button onClick={aplicarCustom} className="btn-primary text-sm py-1.5">Aplicar</button>
+                <button onClick={aplicarCustom} className="btn-primary text-sm py-2 sm:py-1.5 col-span-2 w-full sm:w-auto justify-center">Aplicar</button>
               </div>
             </div>
           </div>
@@ -451,7 +464,11 @@ export default function PedidosPage() {
                 {!colapsado && (
                   <div className="space-y-3">
                     {listaPedidos.map((p) => (
-                      <PedidoExpandido key={p.id} pedido={p} repartidores={repartidores} onActualizar={cargar} />
+                      <PedidoExpandido
+                        key={p.id} pedido={p} repartidores={repartidores} onActualizar={cargar}
+                        // En móvil, resumen tocable; si se llegó buscando un pedido puntual, abierto.
+                        colapsable={esMovil} defaultAbierto={buscando && listaPedidos.length === 1}
+                      />
                     ))}
                   </div>
                 )}

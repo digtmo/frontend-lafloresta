@@ -55,8 +55,9 @@ export default function ConversacionCard({ conv, onSelect, isSelected, accentCol
           <span className="text-[10px] text-stone-700">{conv.totalMensajes}</span>
         </div>
       </div>
-      <div {...attributes} {...listeners} className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded text-stone-700 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing">
-        <GripVertical className="w-3.5 h-3.5" />
+      {/* En pantallas táctiles no hay hover: el asa queda siempre visible y más grande. */}
+      <div {...attributes} {...listeners} className="absolute right-1 top-1/2 -translate-y-1/2 p-2.5 md:p-1 md:right-2 rounded text-stone-600 md:text-stone-700 md:opacity-0 md:group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing touch-none">
+        <GripVertical className="w-4 h-4 md:w-3.5 md:h-3.5" />
       </div>
     </div>
   )
