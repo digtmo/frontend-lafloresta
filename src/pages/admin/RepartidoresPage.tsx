@@ -84,7 +84,8 @@ export default function RepartidoresPage() {
         method: 'PATCH',
         body: JSON.stringify(body),
       })
-      toast.success('Repartidor actualizado')
+      // Si cambió la clave lo decimos explícito: un cambio no buscado se nota al tiro.
+      toast.success(editPassword ? 'Repartidor actualizado · contraseña cambiada' : 'Repartidor actualizado')
       cancelarEdicion()
       cargar()
     } catch (err: unknown) {
@@ -131,11 +132,13 @@ export default function RepartidoresPage() {
             </div>
             <div>
               <label className="label">Correo electrónico</label>
-              <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="pedro@floresta.cl" />
+              <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="pedro@floresta.cl"
+                autoComplete="off" autoCapitalize="none" />
             </div>
             <div>
               <label className="label">Contraseña</label>
-              <input className="input" type="password" value={password} minLength={6} onChange={(e) => setPassword(e.target.value)} placeholder="Mínimo 6 caracteres" />
+              <input className="input" type="password" value={password} minLength={6} onChange={(e) => setPassword(e.target.value)} placeholder="Mínimo 6 caracteres"
+                autoComplete="new-password" data-1p-ignore data-lpignore="true" />
             </div>
           </div>
           <div className="flex gap-2">
@@ -173,12 +176,16 @@ export default function RepartidoresPage() {
                       </div>
                       <div>
                         <label className="label">Correo</label>
-                        <input className="input" type="email" value={editEmailVal} onChange={(e) => setEditEmailVal(e.target.value)} />
+                        <input className="input" type="email" value={editEmailVal} onChange={(e) => setEditEmailVal(e.target.value)}
+                          autoComplete="off" autoCapitalize="none" />
                       </div>
                       <div>
                         <label className="label">Nueva contraseña</label>
+                        {/* new-password: evita que el navegador rellene aquí la clave guardada del
+                            admin y se la cambie al repartidor sin querer al guardar. */}
                         <input className="input" type="password" value={editPassword} minLength={6}
-                          onChange={(e) => setEditPassword(e.target.value)} placeholder="(dejar vacío para no cambiar)" />
+                          onChange={(e) => setEditPassword(e.target.value)} placeholder="(dejar vacío para no cambiar)"
+                          autoComplete="new-password" data-1p-ignore data-lpignore="true" />
                       </div>
                     </div>
                     <div className="flex gap-2">
