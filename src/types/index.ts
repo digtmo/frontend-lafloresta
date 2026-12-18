@@ -131,6 +131,7 @@ export interface WooProduct {
 export interface WooVariation {
   id: number
   price: string
+  image?: { src: string; alt: string } | null
   attributes: { name: string; option: string }[]
 }
 

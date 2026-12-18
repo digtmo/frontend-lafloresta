@@ -4,7 +4,7 @@ import toast from 'react-hot-toast'
 import type { WooProduct, WooVariation } from '@/types'
 import { formatCLP } from '@/lib/utils'
 import { apiFetch } from '@/lib/api'
-import { Loader2, CheckCircle, Clock, AlertTriangle, Plus, Trash2, Check } from 'lucide-react'
+import { Loader2, CheckCircle, Clock, AlertTriangle, Plus, Trash2, Check, X, Search, Flower2 } from 'lucide-react'
 
 const HORARIOS = ['09:00 - 12:00', '12:00 - 15:00', '15:00 - 18:00', '18:00 - 21:00']
 
@@ -25,6 +25,7 @@ export default function PedidoPublicoPage() {
   const [items,       setItems]       = useState<LineItem[]>([itemVacio()])
   const [varPorItem,  setVarPorItem]  = useState<Record<number, WooVariation[]>>({})
   const [cargVarItem, setCargVarItem] = useState<Record<number, boolean>>({})
+  const [pickerIdx,   setPickerIdx]   = useState<number | null>(null)
 
   const [form, setForm] = useState({
     nombreRemitente:      '',
@@ -320,15 +321,22 @@ export default function PedidoPublicoPage() {
 
                     <div>
                       <label className="label">Producto *</label>
-                      <select className="input" required disabled={bloqueado} value={item.productoId}
-                        onChange={(e) => updateItem(idx, 'productoId', e.target.value)}>
-                        <option value="">— Seleccionar —</option>
-                        {productos.map((p) => (
-                          <option key={p.id} value={String(p.id)}>
-                            {p.name} — {formatCLP(parseFloat(p.price))}
-                          </option>
-                        ))}
-                      </select>
+                      <button type="button" disabled={bloqueado} onClick={() => setPickerIdx(idx)}
+                        className="w-full flex items-center gap-3 p-2 rounded-xl border border-stone-200 bg-white hover:border-salvia-400 text-left transition-colors disabled:opacity-50">
+                        {prodSel ? (
+                          <>
+                            <FotoProducto src={imagenDe(prodSel, vars.find((v) => String(v.id) === item.variacionId))}
+                              alt={prodSel.name} className="w-16 h-16" />
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-medium text-stone-800">{prodSel.name}</p>
+                              <p className="text-xs text-stone-500">{formatCLP(parseFloat(prodSel.price))}</p>
+                            </div>
+                            <span className="text-xs text-salvia-600 font-medium pr-2">Cambiar</span>
+                          </>
+                        ) : (
+                          <span className="flex-1 py-3 text-center text-sm text-salvia-600 font-medium">Ver catálogo y elegir producto</span>
+                        )}
+                      </button>
                     </div>
 
                     {prodSel?.type === 'variable' && (
@@ -392,7 +400,97 @@ export default function PedidoPublicoPage() {
 
         <p className="text-center text-xs text-stone-400 mt-8">La Floresta Florería · Los Ángeles, Chile</p>
       </div>
+
+      {pickerIdx !== null && (
+        <CatalogoProductos
+          productos={productos}
+          seleccionadoId={items[pickerIdx]?.productoId ?? ''}
+          onElegir={(id) => { updateItem(pickerIdx, 'productoId', id); setPickerIdx(null) }}
+          onCerrar={() => setPickerIdx(null)}
+        />
+      )}
     </PaginaBase>
+  )
+}
+
+function imagenDe(prod: WooProduct, variacion?: WooVariation): string | undefined {
+  return variacion?.image?.src || prod.images?.[0]?.src
+}
+
+function FotoProducto({ src, alt, className = '' }: { src?: string; alt: string; className?: string }) {
+  if (!src) {
+    return <div className={`${className} shrink-0 rounded-lg bg-stone-100 flex items-center justify-center`}><Flower2 className="w-6 h-6 text-stone-300" /></div>
+  }
+  return <img src={src} alt={alt} loading="lazy" className={`${className} shrink-0 rounded-lg object-cover bg-stone-100`} />
+}
+
+function CatalogoProductos({ productos, seleccionadoId, onElegir, onCerrar }: {
+  productos: WooProduct[]
+  seleccionadoId: string
+  onElegir: (id: string) => void
+  onCerrar: () => void
+}) {
+  const [busqueda, setBusqueda] = useState('')
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onCerrar() }
+    document.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = '' }
+  }, [onCerrar])
+
+  const q = busqueda.trim().toLowerCase()
+  const filtrados = q ? productos.filter((p) => p.name.toLowerCase().includes(q)) : productos
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center" onClick={onCerrar}>
+      <div className="bg-white w-full sm:max-w-2xl h-[90vh] sm:h-[80vh] rounded-t-2xl sm:rounded-2xl flex flex-col overflow-hidden"
+        onClick={(e) => e.stopPropagation()}>
+        <div className="p-4 border-b border-stone-100 space-y-3">
+          <div className="flex items-center justify-between">
+            <p className="font-serif text-lg text-stone-800">Elige tu producto</p>
+            <button type="button" onClick={onCerrar} className="p-1 text-stone-400 hover:text-stone-700" aria-label="Cerrar">
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+          <div className="relative">
+            <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input className="input pl-9" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar por nombre…" />
+          </div>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-4">
+          {filtrados.length === 0 ? (
+            <p className="text-center text-sm text-stone-400 py-10">No hay productos con ese nombre</p>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {filtrados.map((p) => {
+                const sel = String(p.id) === seleccionadoId
+                return (
+                  <button key={p.id} type="button" onClick={() => onElegir(String(p.id))}
+                    className={`relative text-left rounded-xl border-2 overflow-hidden transition-all ${
+                      sel ? 'border-salvia-500 shadow-md' : 'border-stone-100 hover:border-stone-300'
+                    }`}>
+                    <FotoProducto src={imagenDe(p)} alt={p.name} className="w-full aspect-square !rounded-none" />
+                    {sel && (
+                      <span className="absolute top-2 right-2 w-6 h-6 rounded-full bg-salvia-500 flex items-center justify-center">
+                        <Check className="w-4 h-4 text-white stroke-[3]" />
+                      </span>
+                    )}
+                    <div className="p-2">
+                      <p className="text-sm font-medium text-stone-800 leading-tight">{p.name}</p>
+                      <p className="text-xs text-stone-500 mt-0.5">
+                        {p.type === 'variable' ? 'Desde ' : ''}{formatCLP(parseFloat(p.price))}
+                      </p>
+                    </div>
+                  </button>
+                )
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
   )
 }
 
